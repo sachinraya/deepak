@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Surprise for Deepak! 🌸</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <style>
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; font-family: 'Arial Rounded MT Bold', sans-serif; transition: background 2s ease; background: #0a0a23; touch-action: manipulation; }
+
+        /* Start Screen */
+        #start-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; z-index: 1000; display: flex; align-items: center; justify-content: center; flex-direction: column; color: white; text-align: center; }
+        #play-button { padding: 20px 50px; font-size: 26px; background: #ff4d6d; color: white; border: none; border-radius: 50px; cursor: pointer; box-shadow: 0 0 30px #ff4d6d; font-weight: bold; }
+
+        /* Falling Decor */
+        .falling-decor { position: absolute; top: -100px; animation: fall linear infinite; pointer-events: none; z-index: 1; }
+        @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+
+        /* Falling Game Hearts */
+        .target-heart { position: absolute; font-size: 75px; cursor: pointer; z-index: 10; filter: drop-shadow(0 0 15px #fff); top: -100px; animation: fallTarget 4.5s linear forwards; }
+        @keyframes fallTarget { to { transform: translateY(120vh); } }
+
+        /* Instruction Box */
+        #ui-box { position: fixed; bottom: 30px; right: 30px; background: rgba(255, 255, 255, 0.25); backdrop-filter: blur(15px); border: 3px solid white; padding: 20px 30px; border-radius: 25px; color: white; text-align: center; z-index: 100; pointer-events: none; }
+        #ui-box b { font-size: 24px; display: block; font-weight: 900; }
+
+        /* Wish Screen */
+        #wish-screen { display: none; height: 100vh; width: 100%; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+        .cake-icon { font-size: 130px; animation: cakeBounce 2s infinite ease-in-out; margin-bottom: 30px; }
+        @keyframes cakeBounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+
+        /* Text Layout */
+        #text-box { width: 95%; display: flex; flex-direction: column; align-items: center; }
+        .word { display: inline-block; font-size: 40px; font-weight: 900; opacity: 0; animation: popUp 0.6s forwards; margin: 0 10px; text-shadow: 3px 3px 6px rgba(0,0,0,0.5); }
+        @keyframes popUp { 0% { opacity: 0; transform: scale(0.2); } 100% { opacity: 1; transform: scale(1); } }
+    </style>
+</head>
+<body>
+
+    <div id="start-screen">
+        <h1 style="margin-bottom: 20px;">For Deepak 🎁</h1>
+        <button id="play-button" onclick="startGame()">Tap to Open ✨</button>
+    </div>
+
+    <audio id="birthday-music" loop>
+        <source src="https://www.chosic.com/wp-content/uploads/2021/04/Happy-Birthday-To-You-Piano.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="game-layer" style="display:none;">
+        <div id="ui-box">
+            <b>10 ota heart collect gara ❤️</b>
+            <span id="score-text" style="font-size: 40px; font-weight: 900;">0</span> / 10
+        </div>
+    </div>
+
+    <div id="wish-screen">
+        <div class="cake-icon">🎂</div>
+        <div id="text-box"></div>
+    </div>
+
+    <script>
+        let score = 0;
+        const themes = ['#ff9a9e', '#a1c4fd', '#84fab0', '#fccb90', '#e0c3fc', '#f093fb', '#4facfe', '#fa709a', '#667eea', '#000'];
+
+        function startGame() {
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('game-layer').style.display = 'block';
+            document.getElementById('birthday-music').play();
+            spawnTargetHeart();
+            setInterval(createDecor, 250);
+        }
+
+        function createDecor() {
+            const icons = ["❤️", "💖", "✨", "🌸", "⭐"];
+            const d = document.createElement('div');
+            d.className = 'falling-decor';
+            d.innerText = icons[Math.floor(Math.random() * icons.length)];
+            d.style.left = Math.random() * 100 + 'vw';
+            d.style.animationDuration = (Math.random() * 3 + 2) + 's';
+            document.body.appendChild(d);
+            setTimeout(() => d.remove(), 5000);
+        }
+
+        function spawnTargetHeart() {
+            if (score >= 10) return;
+            const h = document.createElement('div');
+            h.className = 'target-heart';
+            h.innerText = '❤️';
+            h.style.left = Math.random() * 80 + 10 + 'vw';
+            h.onclick = () => {
+                score++;
+                document.getElementById('score-text').innerText = score;
+                document.body.style.background = themes[score - 1];
+                h.remove();
+                if (score < 10) spawnTargetHeart();
+                else showFinalWish();
+            };
+            h.addEventListener('animationend', () => {
+                if (h.parentElement) {
+                    h.remove();
+                    if (score < 10) spawnTargetHeart();
+                }
+            });
+            document.getElementById('game-layer').appendChild(h);
+        }
+
+        function showFinalWish() {
+            document.getElementById('game-layer').style.display = 'none';
+            document.getElementById('wish-screen').style.display = 'flex';
+            confetti({ particleCount: 300, spread: 100, origin: { y: 0.6 } });
+
+            // YOUR CUSTOM MESSAGE
+            const message = ["Deepak", "muji", "timro", "kam", "rainchaa", "😂", "👊"];
+            const target = document.getElementById('text-box');
+
+            message.forEach((word, i) => {
+                const span = document.createElement('span');
+                span.innerText = word;
+                span.className = 'word';
+                span.style.color = "white";
+                span.style.animationDelay = (i * 0.3) + "s";
+                target.appendChild(span);
+            });
+        }
+    </script>
+</body>
+</html>
